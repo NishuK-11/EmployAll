@@ -1,0 +1,83 @@
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
+.pnpm-store/
+
+# ==============================
+# Environment variables & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# ==============================
+# Next.js
+# ==============================
+.next/
+out/
+.vercel/
+next-env.d.ts
+
+# ==============================
+# NestJS & Build Outputs
+# ==============================
+dist/
+build/
+*.tsbuildinfo
+
+# ==============================
+# Prisma Generated Client
+# ==============================
+apps/api/src/generated/prisma/
+
+# ==============================
+# Testing & Coverage
+# ==============================
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# ==============================
+# Docker & Local Database Data
+# ==============================
+postgres-data/
+redis-data/
+docker-data/
+*.dump
+
+# ==============================
+# Logs
+# ==============================
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# ==============================
+# Cache & Temporary Files
+# ==============================
+.cache/
+.turbo/
+temp/
+tmp/
+.eslintcache
+
+# ==============================
+# IDE & Operating System
+# ==============================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ==============================
+# AWS Credentials
+# ==============================
+.aws/

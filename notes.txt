@@ -1,0 +1,97 @@
+file bnao-> docker-compose.yml
+services define kro:-  services is predefined keyword of docker compose
+services:
+  postgres: ye naam kuchh bhi ho skta h
+  redis: ye naam kuchh bhi ho skta h
+
+
+services:
+  postgres:
+    image: postgres:17-alpine  //image_name:tag
+    container_name: employeeall-postgres
+
+  redis:
+    image: redis:7-alpine
+    container_name: employeeall-redis// give meaningful name 
+
+
+environment:
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_DB: ${POSTGRES_DB}
+
+Step 7: Ports define karo
+
+Restart policy	Meaning
+no	Automatically restart nahi hoga
+always	Automatically restart hoga
+on-failure	Error ki wajah se exit hone par restart
+unless-stopped	Restart hoga, jab tak manually stop na kiya ho
+
+
+docker compose up -d:-
+
+Read docker-compose.yml
+Configuration parse karna
+Resolve environment variables
+.env se values lena
+Pull required images
+Docker Hub se, agar locally available nahi hain
+Create Docker network and volumes
+Networking aur persistent storage
+
+
+
+\q	PostgreSQL shell se exit
+Ctrl + C	Current query cancel karna
+\l	Saare databases dekhna
+\dt	Saari tables dekhna
+\dx	Installed extensions dekhna
+\?	Available commands dekhna
+
+
+
+pgvector kyu enable kar rahe hain? data type-> VECTOR(3), stores in numeric form [0.25, 0.87, 0.42]
+EmployeeAll mein AI-based category deduplication aur semantic skill matching ke liye.
+For example:
+- AC Technician
+- AC Mechanic
+- Air Conditioner Repair Specialist
+
+Prisma ek ORM (Object Relational Mapper) hai, jo TypeScript code ke through relational database ke saath interact karne mein help karta hai.
+NestJS Controller(Receives HTTP request)->NestJS Service(Business logic)->Prisma Client(TypeScript database queries)->PostgreSQL(Actual data storage)
+SELECT * FROM users WHERE id = 10;//without prisma
+//with prisma 
+const user = await prisma.user.findUnique({
+  where: {
+    id: 10,
+  },
+});
+
+
+
+
+Package	Purpose
+prisma->	CLI, migrations and schema management
+@prisma/client->	Database queries
+@prisma/adapter-pg->	Connect Prisma with PostgreSQL
+pg->	PostgreSQL database driver
+dotenv->	Environment variables load karna
+
+
+Tumhare Prisma CLI ne prisma7.config.ts generate ki hai
+Is configuration ka kaam Prisma CLI ko batana hai ki schema kahan hai, migrations kahan store hongi aur database connection URL kya hai.
+
+
+pnpm exec prisma validate->Schema valid hone par migration run karo.->pnpm exec prisma migrate dev --name init
+internally :-
+schema.prisma(database structure defined in code) -> prisma migration engine(comapres schemas and database structure)-> migration.sql(generate sql commands)-> postgresql-docker 
+pnpm exec prisma generate(Prisma 7 mein migration ke baad client separately generate karna hota hai)
+
+
+Character	URL-encoded value
+#	%23
+@	%40
+:	%3A
+/	%2F
+%	%25

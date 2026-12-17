@@ -6,7 +6,7 @@ export class HealthController {
     constructor(
         private readonly heathService: HealthService,
     ){}
-    @Get()
+    @Get('database')
     check(){
         return this.heathService.check();
     }

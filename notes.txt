@@ -95,3 +95,23 @@ Character	URL-encoded value
 :	%3A
 /	%2F
 %	%25
+
+
+
+@nestjs/jwt	JWT generate aur verify karna
+@nestjs/passport	NestJS authentication integration
+passport	Authentication middleware
+passport-jwt	JWT authentication strategy
+bcrypt	Password hashing
+class-validator	DTO validation
+class-transformer	Data transformation
+cookie-parser	Request cookies parse karna
+@types/*	TypeScript type definitions
+
+
+DTO kya hota hai?
+DTO stands for Data Transfer Object.
+
+DTO define karta hai ki client se backend mein
+ kis format mein data aana chahiye. Validation
+  decorators ke saath ye invalid data ko business logic tak pahunchne se rokta hai.

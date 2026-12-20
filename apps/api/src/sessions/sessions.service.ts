@@ -5,6 +5,10 @@ import {
 } from '@nestjs/common';
 
 import { RedisService } from '../redis/redis.service.js';
+import {
+  ROTATE_REFRESH_TOKEN_SCRIPT,
+  REVOKE_SESSION_SCRIPT,
+} from './session.scripts.js';
 
 import {
   SESSION_TTL_SECONDS,
@@ -21,8 +25,6 @@ import {
   generateRefreshToken,
   hashRefreshToken,
 } from './session.utils.js';
-import { ROTATE_REFRESH_TOKEN_SCRIPT } from './session.scripts.js';
-
 @Injectable()
 export class SessionsService {
   constructor(
@@ -143,4 +145,60 @@ export class SessionsService {
         `${SESSION_KEY_PREFIX}${sessionId}`,
     );
   }
+
+  async revokeByRefreshToken(
+    refreshToken: string,
+  ): Promise<void> {
+
+    const tokenPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{64}$/;
+
+    if (!tokenPattern.test(refreshToken)) {
+      return;
+    }
+
+    const sessionId = refreshToken.split('.')[0];
+
+    const key = `${SESSION_KEY_PREFIX}${sessionId}`;
+
+    const tokenHash =
+      hashRefreshToken(refreshToken);
+
+    const redis = this.redisService.getClient();
+
+    await redis.eval(
+      REVOKE_SESSION_SCRIPT,
+      1,
+      key,
+      tokenHash,
+    );
+  }
+
+
+  async validateSession(
+    sessionId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const redis = this.redisService.getClient();
+
+    const key = `${SESSION_KEY_PREFIX}${sessionId}`;
+
+    const sessionData = await redis.get(key);
+
+    // Session doesn't exist or has expired
+    if (!sessionData) {
+      return false;
+    }
+
+    try {
+      const session: SessionData = JSON.parse(sessionData);
+
+      // Ensure this session belongs to the JWT user
+      return session.userId === userId;
+    } catch {
+      // Invalid/corrupted session data
+      return false;
+    }
+  }
+
 }

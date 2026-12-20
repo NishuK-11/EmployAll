@@ -160,4 +160,17 @@ export class AuthService {
       refreshTokenExpiresIn: session.expiresIn,
     };
   }
+
+  async logout(refreshToken?: string) {
+
+    if (refreshToken) {
+      await this.sessionsService.revokeByRefreshToken(
+        refreshToken,
+      );
+    }
+
+    return {
+      message: 'Logout successful',
+    };
+  }
 }

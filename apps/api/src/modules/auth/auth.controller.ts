@@ -102,4 +102,40 @@ export class AuthController {
 
       return responseBody;
     }
+
+
+
+    @Post('logout')
+@HttpCode(HttpStatus.OK)
+@Header('Cache-Control', 'no-store')
+async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Headers('x-employall-csrf') csrfHeader: string,
+  ) {
+
+    if (csrfHeader !== '1') {
+      throw new ForbiddenException(
+        'Required request header missing',
+      );
+    }
+
+    const refreshToken: unknown =
+      request.cookies?.refresh_token;
+
+    const result = await this.authService.logout(
+      typeof refreshToken === 'string'
+        ? refreshToken
+        : undefined,
+    );
+
+    response.clearCookie('refresh_token', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/auth',
+    });
+
+    return result;
+  }
 }

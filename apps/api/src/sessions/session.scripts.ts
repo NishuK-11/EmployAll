@@ -20,26 +20,22 @@ export const ROTATE_REFRESH_TOKEN_SCRIPT = `
 
   local usedHashes = session.usedRefreshTokenHashes or {}
 
-  -- Check whether token was previously consumed
   if usedHashes[oldHash] then
     redis.call('DEL', key)
     return {'REUSE_DETECTED'}
   end
 
-  -- Reject random or invalid tokens
   if session.refreshTokenHash ~= oldHash then
     return {'INVALID'}
   end
 
   local rotationCount = session.rotationCount or 0
 
-  -- Bound session history size
   if rotationCount >= 2048 then
     redis.call('DEL', key)
     return {'ROTATION_LIMIT'}
   end
 
-  -- Remember consumed token
   usedHashes[oldHash] = true
 
   session.usedRefreshTokenHashes = usedHashes
@@ -55,4 +51,29 @@ export const ROTATE_REFRESH_TOKEN_SCRIPT = `
   )
 
   return {'ROTATED', session.userId, ttl}
+`;
+
+
+export const REVOKE_SESSION_SCRIPT = `
+  local key = KEYS[1]
+  local tokenHash = ARGV[1]
+
+  local rawSession = redis.call('GET', key)
+
+  if not rawSession then
+    return 0
+  end
+
+  local session = cjson.decode(rawSession)
+
+  local usedHashes = session.usedRefreshTokenHashes or {}
+
+  if session.refreshTokenHash == tokenHash
+    or usedHashes[tokenHash] then
+
+    redis.call('DEL', key)
+    return 1
+  end
+
+  return 0
 `;
